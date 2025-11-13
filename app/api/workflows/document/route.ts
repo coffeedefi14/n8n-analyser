@@ -8,7 +8,7 @@ import {
   createDataFlowSpecialistAgent,
   createIntegrationSpecialistAgent,
   createDocumentationWriterAgent,
-} from "@/lib/agents/n8n/agents"
+} from "@/lib/agents/n8n/agents/index"
 
 export async function POST(request: NextRequest) {
   try {
