@@ -5,7 +5,7 @@ import type {
   AgentSpecification,
 } from "../../types";
 
-export class DataFlowSpecialistAgent extends BaseAgent {
+export class OperationsSpecialistAgent extends BaseAgent {
   constructor() {
     super(
       "data-flow-specialist",
@@ -67,6 +67,6 @@ Focus on clarity and completeness.`
   }
 }
 
-export function createDataFlowSpecialistAgent(): AgentConfig {
-  return new DataFlowSpecialistAgent().getConfig();
+export function createOperationsSpecialistAgent(): AgentConfig {
+  return new OperationsSpecialistAgent().getConfig();
 }

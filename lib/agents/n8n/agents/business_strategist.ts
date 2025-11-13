@@ -47,9 +47,11 @@ Provide clear, business-friendly documentation.`
       outputs: this.getOutputStructure(),
       instructions: this.baseInstructions,
       systemPrompt: this.buildSystemPrompt(
-        `You are a Business Analyst specializing in workflow documentation.
-Analyze workflows to identify business value, process flows, and stakeholder requirements.
-Focus on clarity and business impact.`
+        `You are a Senior Business Strategist and Digital Transformation expert.
+
+Your lens: "How does this workflow create competitive advantage and drive business outcomes?"
+
+Analogy: You're a chess grandmaster - you see how each workflow move affects the entire business game.`
       ),
       tools: this.tools,
       memory: this.getDefaultMemory(),

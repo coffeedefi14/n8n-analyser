@@ -9,6 +9,18 @@ import type {
 } from "../types/index";
 import { type N8NWorkflow } from "./n8n-parser";
 
+interface ExecuteAgentResult {
+  agentId: string;
+  output: string;
+  success: boolean;
+}
+
+interface ExecutePipelineResult {
+  result: Record<string, string>;
+  logs: string[];
+  metrics: PipelineMetrics;
+}
+
 export class N8NOrchestrator {
   private memoryManager: MemoryManager;
   private executionLog: Task[] = [];
@@ -22,7 +34,7 @@ export class N8NOrchestrator {
     agents: AgentConfig[],
     input: unknown
   ): Promise<{
-    result: unknown;
+    result: Record<string, string>;
     logs: string[];
     metrics: PipelineMetrics;
   }> {
@@ -38,20 +50,26 @@ export class N8NOrchestrator {
 
     // Execute all agents in parallel with the full workflow
     const agentResults = await Promise.allSettled(
-      agents.map((agentConfig) =>
-        this.executeAgent(agentConfig, workflow, logs, agentConfig.spec.id)
+      agents.map(
+        (agentConfig) =>
+          this.executeAgent(
+            agentConfig,
+            workflow,
+            logs,
+            agentConfig.spec.id
+          ) as Promise<ExecuteAgentResult>
       )
     );
 
     // Aggregate results by agent
-    const result: Record<string, unknown> = {};
+    const result: Record<string, string> = {};
     let successTasks = 0;
     let failedTasks = 0;
 
     agentResults.forEach((res, idx) => {
       const agentId = agents[idx].spec.id;
       if (res.status === "fulfilled") {
-        result[agentId] = res.value;
+        result[agentId] = JSON.parse(res.value.output);
         successTasks++;
         logs.push(`✓ Agent ${agentId} completed successfully`);
       } else {
@@ -88,7 +106,7 @@ export class N8NOrchestrator {
           agents.length > 0 ? totalDuration / agents.length : 0,
         phaseMetrics,
       },
-    };
+    } as ExecutePipelineResult;
   }
 
   private async executeAgent(
@@ -150,7 +168,7 @@ ${JSON.stringify(workflow, null, 2)}`,
       );
 
       console.log(`[executeAgent] completed ${agentId}`);
-      return { agentId, output, success: true };
+      return { agentId, output, success: true } as ExecuteAgentResult;
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : String(err);
       console.error(`[executeAgent] FAILED ${agentId}:`, {

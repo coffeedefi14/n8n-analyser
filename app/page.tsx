@@ -1,21 +1,46 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { WorkflowUpload } from "@/components/workflow-upload"
-import { WorkflowProcessor } from "@/components/workflow-processor"
-import { ResultsDisplay } from "@/components/results-display"
-import { Card } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Zap, Brain, FileCode } from "lucide-react"
+import { useState } from "react";
+import { WorkflowUpload } from "@/components/workflow-upload";
+import { WorkflowProcessor } from "@/components/workflow-processor";
+import { ResultsDisplay } from "@/components/results-display";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Zap, Brain, FileCode } from "lucide-react";
 
 export default function Home() {
-  const [workflow, setWorkflow] = useState<unknown>(null)
-  const [result, setResult] = useState<unknown>(null)
+  const [workflow, setWorkflow] = useState<unknown>(null);
+  const [result, setResult] = useState<unknown>(null);
+  const [isLoadingSample, setIsLoadingSample] = useState(false);
 
   const handleReset = () => {
-    setWorkflow(null)
-    setResult(null)
-  }
+    setWorkflow(null);
+    setResult(null);
+  };
+
+  const handleLoadSample = async () => {
+    setIsLoadingSample(true);
+    try {
+      const response = await fetch("/documentation.md");
+      if (!response.ok) {
+        throw new Error(`Failed to fetch: ${response.statusText}`);
+      }
+      const markdownText = await response.text();
+
+      const mockResult = {
+        "documentation-writer": markdownText,
+      };
+
+      setWorkflow({ name: "Sample Documentation" });
+      setResult(mockResult);
+    } catch (error) {
+      console.error("Failed to load sample documentation:", error);
+      // Optionally, show an error toast to the user
+    } finally {
+      setIsLoadingSample(false);
+    }
+  };
 
   return (
     <main className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
@@ -25,12 +50,17 @@ export default function Home() {
           <div className="flex items-center gap-3 mb-2">
             <div className="flex items-center gap-2 bg-emerald-50 px-3 py-1 rounded-full">
               <Zap className="w-4 h-4 text-emerald-600" />
-              <span className="text-xs font-semibold text-emerald-600">AI-Powered</span>
+              <span className="text-xs font-semibold text-emerald-600">
+                AI-Powered
+              </span>
             </div>
           </div>
-          <h1 className="text-4xl font-bold text-slate-900 mb-2">N8N Workflow Documentor</h1>
+          <h1 className="text-4xl font-bold text-slate-900 mb-2">
+            N8N Workflow Documentor
+          </h1>
           <p className="text-lg text-slate-600">
-            Automatically generate comprehensive documentation for your N8N workflows using AI
+            Automatically generate comprehensive documentation for your N8N
+            workflows using AI
           </p>
         </div>
       </header>
@@ -45,9 +75,12 @@ export default function Home() {
                 <div className="flex items-start gap-3">
                   <Brain className="w-6 h-6 text-blue-600 flex-shrink-0 mt-1" />
                   <div>
-                    <h3 className="font-semibold text-slate-900">Multi-Agent Analysis</h3>
+                    <h3 className="font-semibold text-slate-900">
+                      Multi-Agent Analysis
+                    </h3>
                     <p className="text-sm text-slate-600 mt-1">
-                      6 specialized AI agents analyze your workflow from different perspectives
+                      6 specialized AI agents analyze your workflow from
+                      different perspectives
                     </p>
                   </div>
                 </div>
@@ -57,7 +90,9 @@ export default function Home() {
                 <div className="flex items-start gap-3">
                   <Zap className="w-6 h-6 text-emerald-600 flex-shrink-0 mt-1" />
                   <div>
-                    <h3 className="font-semibold text-slate-900">Parallel Processing</h3>
+                    <h3 className="font-semibold text-slate-900">
+                      Parallel Processing
+                    </h3>
                     <p className="text-sm text-slate-600 mt-1">
                       Optimized execution with parallel agent analysis for speed
                     </p>
@@ -69,14 +104,35 @@ export default function Home() {
                 <div className="flex items-start gap-3">
                   <FileCode className="w-6 h-6 text-purple-600 flex-shrink-0 mt-1" />
                   <div>
-                    <h3 className="font-semibold text-slate-900">Multiple Formats</h3>
-                    <p className="text-sm text-slate-600 mt-1">Export as Markdown, JSON, or view interactive preview</p>
+                    <h3 className="font-semibold text-slate-900">
+                      Multiple Formats
+                    </h3>
+                    <p className="text-sm text-slate-600 mt-1">
+                      Export as Markdown, JSON, or view interactive preview
+                    </p>
                   </div>
                 </div>
               </Card>
             </div>
 
             <WorkflowUpload onWorkflowLoaded={setWorkflow} isLoading={false} />
+
+            <div className="relative flex py-5 items-center">
+              <div className="flex-grow border-t border-slate-200"></div>
+              <span className="flex-shrink mx-4 text-slate-400 text-sm">
+                Or
+              </span>
+              <div className="flex-grow border-t border-slate-200"></div>
+            </div>
+
+            <Button
+              variant="outline"
+              onClick={handleLoadSample}
+              disabled={isLoadingSample}
+              className="w-full"
+            >
+              {isLoadingSample ? "Loading..." : "View Sample Documentation"}
+            </Button>
           </div>
         ) : !result ? (
           // Processing Section
@@ -92,13 +148,17 @@ export default function Home() {
         <div className="max-w-6xl mx-auto px-6 py-8">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-semibold text-slate-900">N8N Workflow Documentor</p>
-              <p className="text-xs text-slate-600 mt-1">Powered by Google Gemini AI and multi-agent orchestration</p>
+              <p className="text-sm font-semibold text-slate-900">
+                N8N Workflow Documentor
+              </p>
+              <p className="text-xs text-slate-600 mt-1">
+                Powered by Google Gemini AI and multi-agent orchestration
+              </p>
             </div>
             <Badge variant="secondary">v1.0.0</Badge>
           </div>
         </div>
       </footer>
     </main>
-  )
+  );
 }

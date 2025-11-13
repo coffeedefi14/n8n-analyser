@@ -82,6 +82,16 @@ export interface AgentConfig {
   enabled: boolean;
 }
 
+// Define the structure of the agent specification that the AllocatorAgent will generate
+export interface AgentGenerationSpec {
+  agentId: string;
+  agentName: string;
+  systemPrompt: string;
+  personality: AgentPersonality;
+  instructions: string;
+  expectedOutput: Record<string, string>;
+}
+
 export interface Task {
   id: string;
   agentId: string;
