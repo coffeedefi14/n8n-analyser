@@ -19,20 +19,22 @@ The application allows users to upload their N8N workflow JSON files. Once uploa
 This project is built on a modern, full-stack JavaScript foundation:
 
 - **Frontend:**
-    - **Next.js 16:** A bleeding-edge version of the popular React framework, used for server-side rendering and static site generation.
-    - **React 19:** The latest version of the React library for building user interfaces.
-    - **Tailwind CSS 4:** A utility-first CSS framework for rapid UI development.
-    - **Shadcn/UI:** A collection of re-usable UI components.
-    - **Vaul:** A library for creating drawers.
+
+  - **Next.js 16:** A bleeding-edge version of the popular React framework, used for server-side rendering and static site generation.
+  - **React 19:** The latest version of the React library for building user interfaces.
+  - **Tailwind CSS 4:** A utility-first CSS framework for rapid UI development.
+  - **Shadcn/UI:** A collection of re-usable UI components.
+  - **Vaul:** A library for creating drawers.
 
 - **Backend:**
-    - **Next.js API Routes:** Used to create the backend API for processing workflows.
-    - **AI SDK:** The Vercel AI SDK for interacting with the Google Gemini AI.
+
+  - **Next.js API Routes:** Used to create the backend API for processing workflows.
+  - **AI SDK:** The Vercel AI SDK for interacting with the Google Gemini AI.
 
 - **Tooling:**
-    - **TypeScript:** For static typing and improved code quality.
-    - **pnpm:** A fast and disk-space-efficient package manager.
-    - **ESLint:** For code linting and maintaining code style.
+  - **TypeScript:** For static typing and improved code quality.
+  - **pnpm:** A fast and disk-space-efficient package manager.
+  - **ESLint:** For code linting and maintaining code style.
 
 ## Project Structure
 
@@ -48,7 +50,7 @@ The project is organized into the following key directories:
 
 To run the project locally, you can use the following commands:
 
-- `pnpm install`: To install the dependencies.
-- `pnpm dev`: To start the development server.
-- `pnpm build`: To create a production build.
-- `pnpm start`: To start the production server.
+- `npm install`: To install the dependencies.
+- `npm dev`: To start the development server.
+- `npm build`: To create a production build.
+- `npm start`: To start the production server.
