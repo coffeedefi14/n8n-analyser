@@ -1,9 +1,16 @@
 "use client";
 
-import React, { createContext, useContext, useState, ReactNode, useCallback } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  ReactNode,
+  useCallback,
+} from "react";
 
 // Define the shape of the data stored in memory
 interface MemoryState {
+  workflow: unknown | null;
   agentSpecifications: any[] | null;
   specialistAgentResults: Map<string, any>;
   finalResult: Record<string, any> | null;
@@ -12,6 +19,7 @@ interface MemoryState {
 
 // Define the shape of the context value
 interface MemoryContextType extends MemoryState {
+  setWorkflow: (workflow: unknown | null) => void;
   setAgentSpecifications: (specs: any[] | null) => void;
   addSpecialistResult: (agentId: string, result: any) => void;
   setFinalResult: (result: Record<string, any> | null) => void;
@@ -28,6 +36,7 @@ interface MemoryProviderProps {
 }
 
 const initialState: MemoryState = {
+  workflow: null,
   agentSpecifications: null,
   specialistAgentResults: new Map(),
   finalResult: null,
@@ -36,6 +45,10 @@ const initialState: MemoryState = {
 
 export function MemoryProvider({ children }: MemoryProviderProps) {
   const [memory, setMemory] = useState<MemoryState>(initialState);
+
+  const setWorkflow = useCallback((workflow: unknown | null) => {
+    setMemory((prev) => ({ ...prev, workflow }));
+  }, []);
 
   const setAgentSpecifications = useCallback((specs: any[] | null) => {
     setMemory((prev) => ({ ...prev, agentSpecifications: specs }));
@@ -63,6 +76,7 @@ export function MemoryProvider({ children }: MemoryProviderProps) {
 
   const value = {
     ...memory,
+    setWorkflow,
     setAgentSpecifications,
     addSpecialistResult,
     setFinalResult,
@@ -71,9 +85,7 @@ export function MemoryProvider({ children }: MemoryProviderProps) {
   };
 
   return (
-    <MemoryContext.Provider value={value}>
-      {children}
-    </MemoryContext.Provider>
+    <MemoryContext.Provider value={value}>{children}</MemoryContext.Provider>
   );
 }
 
@@ -81,7 +93,7 @@ export function MemoryProvider({ children }: MemoryProviderProps) {
 export function useMemory() {
   const context = useContext(MemoryContext);
   if (context === undefined) {
-    throw new Error('useMemory must be used within a MemoryProvider');
+    throw new Error("useMemory must be used within a MemoryProvider");
   }
   return context;
 }
