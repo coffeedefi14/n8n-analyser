@@ -1,3 +1,4 @@
+import { MemoryProvider } from "@/contexts/memory-context";
 import type React from "react";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
@@ -39,7 +40,9 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${geistSans.className} antialiased`}>
-        {children}
+        <MemoryProvider>
+          {children}
+        </MemoryProvider>
         <Analytics />
       </body>
     </html>

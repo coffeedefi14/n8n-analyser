@@ -6,7 +6,8 @@ import type { AgentGenerationSpec } from "@/lib/agents/types/index";
 
 export async function POST(request: NextRequest) {
   try {
-    const { workflow: workflowJson, agentSpecifications } = await request.json();
+    const { workflow: workflowJson, agentSpecifications } =
+      await request.json();
 
     // 1. Parse workflow
     const workflow = parseN8NWorkflow(JSON.stringify(workflowJson));
@@ -31,18 +32,17 @@ export async function POST(request: NextRequest) {
 
     // 4. Run the specialist agents to document the workflow
     const orchestrator = new N8NOrchestrator();
-    const documentationResult = await orchestrator.executePipeline(
+    const agentsresult = await orchestrator.executePipeline(
       workflow,
       specialistAgents,
       workflowJson
     );
 
     return NextResponse.json({
-      result: documentationResult.result,
-      logs: documentationResult.logs,
-      metrics: documentationResult.metrics,
+      result: agentsresult.result,
+      logs: agentsresult.logs,
+      metrics: agentsresult.metrics,
     });
-
   } catch (error) {
     console.error("[API Error in /execute]", error);
     return NextResponse.json(

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useMemory } from "@/contexts/memory-context";
 import { WorkflowUpload } from "@/components/workflow-upload";
 import { WorkflowProcessor } from "@/components/workflow-processor";
 import { ResultsDisplay } from "@/components/results-display";
@@ -11,36 +12,54 @@ import { Zap, Brain, FileCode } from "lucide-react";
 
 export default function Home() {
   const [workflow, setWorkflow] = useState<unknown>(null);
-  const [result, setResult] = useState<unknown>(null);
+  const [isProcessing, setIsProcessing] = useState(false);
   const [isLoadingSample, setIsLoadingSample] = useState(false);
 
+  // Get state and functions from memory context
+  const { finalResult, resetMemory, setFinalResult } = useMemory();
+
+  const handleWorkflowLoaded = (loadedWorkflow: unknown) => {
+    resetMemory(); // Reset memory when a new workflow is loaded
+    setWorkflow(loadedWorkflow);
+    setIsProcessing(true); // Start processing immediately
+  };
+
   const handleReset = () => {
+    resetMemory();
     setWorkflow(null);
-    setResult(null);
+    setIsProcessing(false);
   };
 
   const handleLoadSample = async () => {
     setIsLoadingSample(true);
+    resetMemory(); // Reset memory before loading sample
     try {
-      const response = await fetch("/documentation.md");
+      const response = await fetch('/documentation.md');
       if (!response.ok) {
         throw new Error(`Failed to fetch: ${response.statusText}`);
       }
       const markdownText = await response.text();
 
       const mockResult = {
-        "documentation-writer": markdownText,
+        'documentation-writer': {
+          object: { markdown: markdownText, summary: "Sample Documentation" }
+        }
       };
+      
+      setFinalResult(mockResult);
+      setWorkflow({ name: 'Sample Documentation' });
+      setIsProcessing(false);
 
-      setWorkflow({ name: "Sample Documentation" });
-      setResult(mockResult);
     } catch (error) {
       console.error("Failed to load sample documentation:", error);
-      // Optionally, show an error toast to the user
     } finally {
       setIsLoadingSample(false);
     }
   };
+
+  const showResults = finalResult !== null;
+  const showProcessing = workflow !== null && isProcessing && !showResults;
+  const showUpload = !workflow && !showResults;
 
   return (
     <main className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
@@ -67,7 +86,7 @@ export default function Home() {
 
       {/* Main Content */}
       <div className="max-w-6xl mx-auto px-6 py-12">
-        {!workflow ? (
+        {showUpload ? (
           // Upload Section
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
@@ -115,7 +134,7 @@ export default function Home() {
               </Card>
             </div>
 
-            <WorkflowUpload onWorkflowLoaded={setWorkflow} isLoading={false} />
+            <WorkflowUpload onWorkflowLoaded={handleWorkflowLoaded} isLoading={isLoadingSample} />
 
             <div className="relative flex py-5 items-center">
               <div className="flex-grow border-t border-slate-200"></div>
@@ -134,12 +153,12 @@ export default function Home() {
               {isLoadingSample ? "Loading..." : "View Sample Documentation"}
             </Button>
           </div>
-        ) : !result ? (
+        ) : showProcessing ? (
           // Processing Section
-          <WorkflowProcessor workflow={workflow} onComplete={setResult} />
+          <WorkflowProcessor workflow={workflow} onComplete={() => setIsProcessing(false)} />
         ) : (
           // Results Section
-          <ResultsDisplay result={result} onReset={handleReset} />
+          <ResultsDisplay onReset={handleReset} />
         )}
       </div>
 

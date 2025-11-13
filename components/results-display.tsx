@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useMemory } from "@/contexts/memory-context";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -9,39 +10,31 @@ import { toast } from "sonner";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
 
 interface ResultsDisplayProps {
-  result: unknown;
   onReset: () => void;
 }
 
-export function ResultsDisplay({ result, onReset }: ResultsDisplayProps) {
+export function ResultsDisplay({ onReset }: ResultsDisplayProps) {
   const [copied, setCopied] = useState(false);
+  const { finalResult, specialistAgentResults } = useMemory();
 
-  // Try to find the markdown content from the documentation-writer agent
-  let markdownContent = "";
-  if (result && typeof result === "object") {
-    const docWriterOutput = (result as any)["documentation-writer"];
-    if (docWriterOutput && typeof docWriterOutput === "string") {
-      markdownContent = docWriterOutput;
-    }
-  }
+  // Extract the final markdown content
+  const markdownContent = finalResult?.['documentation-writer']?.object?.markdown || "";
 
-  // Fallback to stringifying the whole result if no markdown is found
-  const finalMarkdown = markdownContent || JSON.stringify(result, null, 2);
-  const rawJson = JSON.stringify(result, null, 2);
+  // Prepare the different string versions for display and download
+  const finalMarkdownStr = markdownContent || JSON.stringify(finalResult, null, 2);
+  const specialistJsonStr = JSON.stringify(specialistAgentResults, null, 2);
+  const rawJsonStr = JSON.stringify({ specialistAgentResults, finalResult }, null, 2);
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(finalMarkdown);
+  const handleCopy = (content: string, type: string) => {
+    navigator.clipboard.writeText(content);
     setCopied(true);
-    toast.success("Copied to clipboard");
+    toast.success(`Copied ${type} to clipboard`);
     setTimeout(() => setCopied(false), 2000);
   };
 
   const handleDownloadMarkdown = () => {
     const element = document.createElement("a");
-    element.setAttribute(
-      "href",
-      `data:text/markdown;charset=utf-8,${encodeURIComponent(finalMarkdown)}`
-    );
+    element.setAttribute("href", `data:text/markdown;charset=utf-8,${encodeURIComponent(finalMarkdownStr)}`);
     element.setAttribute("download", "documentation.md");
     element.style.display = "none";
     document.body.appendChild(element);
@@ -52,11 +45,8 @@ export function ResultsDisplay({ result, onReset }: ResultsDisplayProps) {
 
   const handleDownloadJson = () => {
     const element = document.createElement("a");
-    element.setAttribute(
-      "href",
-      `data:application/json;charset=utf-8,${encodeURIComponent(rawJson)}`
-    );
-    element.setAttribute("download", "documentation.json");
+    element.setAttribute("href", `data:application/json;charset=utf-8,${encodeURIComponent(rawJsonStr)}`);
+    element.setAttribute("download", "full_results.json");
     element.style.display = "none";
     document.body.appendChild(element);
     element.click();
@@ -78,8 +68,9 @@ export function ResultsDisplay({ result, onReset }: ResultsDisplayProps) {
       </div>
 
       <Tabs defaultValue="preview" className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
+        <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="preview">Preview</TabsTrigger>
+          <TabsTrigger value="specialist">Specialist Outputs</TabsTrigger>
           <TabsTrigger value="raw">Raw JSON</TabsTrigger>
         </TabsList>
 
@@ -89,39 +80,52 @@ export function ResultsDisplay({ result, onReset }: ResultsDisplayProps) {
               <MarkdownRenderer content={markdownContent} />
             ) : (
               <p className="text-slate-500">
-                No markdown preview available. View raw JSON instead.
+                No markdown preview available. View other tabs for details.
               </p>
+            )}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="specialist" className="space-y-4 mt-4">
+          <div className="border border-slate-200 rounded-lg p-4 max-h-[70vh] overflow-y-auto space-y-4">
+            {specialistAgentResults.size > 0 ? (
+              Array.from(specialistAgentResults.entries()).map(([agentId, result]) => (
+                <div key={agentId} className="bg-slate-50 rounded-lg">
+                  <h4 className="text-sm font-semibold text-slate-900 p-3 border-b border-slate-200 capitalize">
+                    {agentId.replace(/-/g, ' ')}
+                  </h4>
+                  <pre className=" text-slate-800 p-4 overflow-x-auto text-xs">
+                    <code>{JSON.stringify(result, null, 2)}</code>
+                  </pre>
+                </div>
+              ))
+            ) : (
+              <p className="text-slate-500">No specialist agent results available.</p>
             )}
           </div>
         </TabsContent>
 
         <TabsContent value="raw" className="space-y-4 mt-4">
           <pre className="bg-slate-900 text-slate-100 p-4 rounded-lg overflow-x-auto text-xs max-h-[70vh]">
-            <code>{rawJson}</code>
+            <code>{rawJsonStr}</code>
           </pre>
         </TabsContent>
       </Tabs>
 
       <div className="flex gap-2 mt-6">
         <Button
-          onClick={handleCopy}
+          onClick={() => handleCopy(finalMarkdownStr, "Markdown")}
           variant="outline"
           className="flex-1 text-slate-700 border-slate-200 hover:bg-slate-50 bg-transparent"
         >
           <Copy className="w-4 h-4 mr-2" />
           {copied ? "Copied!" : "Copy Markdown"}
         </Button>
-        <Button
-          onClick={handleDownloadMarkdown}
-          className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
-        >
+        <Button onClick={handleDownloadMarkdown} className="flex-1 bg-blue-600 hover:bg-blue-700 text-white">
           <FileText className="w-4 h-4 mr-2" />
           Download .MD
         </Button>
-        <Button
-          onClick={handleDownloadJson}
-          className="flex-1 bg-slate-600 hover:bg-slate-700 text-white"
-        >
+        <Button onClick={handleDownloadJson} className="flex-1 bg-slate-600 hover:bg-slate-700 text-white">
           <FileJson className="w-4 h-4 mr-2" />
           Download .JSON
         </Button>
