@@ -17,13 +17,22 @@ export function ResultsDisplay({ onReset }: ResultsDisplayProps) {
   const [copied, setCopied] = useState(false);
   const { finalResult, specialistAgentResults } = useMemory();
 
-  // Extract the final markdown content
-  const markdownContent = finalResult?.['documentation-writer']?.object?.markdown || "";
+  // Extract and clean the final markdown content
+  let markdownContent = finalResult?.["documentation-writer"]?.object || "";
+  const match = /^```(?:markdown)?\n?([\s\S]*?)\n?```$/.exec(markdownContent);
+  if (match) {
+    markdownContent = match[1];
+  }
 
   // Prepare the different string versions for display and download
-  const finalMarkdownStr = markdownContent || JSON.stringify(finalResult, null, 2);
+  const finalMarkdownStr =
+    markdownContent || JSON.stringify(finalResult, null, 2);
   const specialistJsonStr = JSON.stringify(specialistAgentResults, null, 2);
-  const rawJsonStr = JSON.stringify({ specialistAgentResults, finalResult }, null, 2);
+  const rawJsonStr = JSON.stringify(
+    { specialistAgentResults, finalResult },
+    null,
+    2
+  );
 
   const handleCopy = (content: string, type: string) => {
     navigator.clipboard.writeText(content);
@@ -34,7 +43,10 @@ export function ResultsDisplay({ onReset }: ResultsDisplayProps) {
 
   const handleDownloadMarkdown = () => {
     const element = document.createElement("a");
-    element.setAttribute("href", `data:text/markdown;charset=utf-8,${encodeURIComponent(finalMarkdownStr)}`);
+    element.setAttribute(
+      "href",
+      `data:text/markdown;charset=utf-8,${encodeURIComponent(finalMarkdownStr)}`
+    );
     element.setAttribute("download", "documentation.md");
     element.style.display = "none";
     document.body.appendChild(element);
@@ -45,7 +57,10 @@ export function ResultsDisplay({ onReset }: ResultsDisplayProps) {
 
   const handleDownloadJson = () => {
     const element = document.createElement("a");
-    element.setAttribute("href", `data:application/json;charset=utf-8,${encodeURIComponent(rawJsonStr)}`);
+    element.setAttribute(
+      "href",
+      `data:application/json;charset=utf-8,${encodeURIComponent(rawJsonStr)}`
+    );
     element.setAttribute("download", "full_results.json");
     element.style.display = "none";
     document.body.appendChild(element);
@@ -89,18 +104,22 @@ export function ResultsDisplay({ onReset }: ResultsDisplayProps) {
         <TabsContent value="specialist" className="space-y-4 mt-4">
           <div className="border border-slate-200 rounded-lg p-4 max-h-[70vh] overflow-y-auto space-y-4">
             {specialistAgentResults.size > 0 ? (
-              Array.from(specialistAgentResults.entries()).map(([agentId, result]) => (
-                <div key={agentId} className="bg-slate-50 rounded-lg">
-                  <h4 className="text-sm font-semibold text-slate-900 p-3 border-b border-slate-200 capitalize">
-                    {agentId.replace(/-/g, ' ')}
-                  </h4>
-                  <pre className=" text-slate-800 p-4 overflow-x-auto text-xs">
-                    <code>{JSON.stringify(result, null, 2)}</code>
-                  </pre>
-                </div>
-              ))
+              Array.from(specialistAgentResults.entries()).map(
+                ([agentId, result]) => (
+                  <div key={agentId} className="bg-slate-50 rounded-lg">
+                    <h4 className="text-sm font-semibold text-slate-900 p-3 border-b border-slate-200 capitalize">
+                      {agentId.replace(/-/g, " ")}
+                    </h4>
+                    <pre className=" text-slate-800 p-4 overflow-x-auto text-xs">
+                      <code>{JSON.stringify(result, null, 2)}</code>
+                    </pre>
+                  </div>
+                )
+              )
             ) : (
-              <p className="text-slate-500">No specialist agent results available.</p>
+              <p className="text-slate-500">
+                No specialist agent results available.
+              </p>
             )}
           </div>
         </TabsContent>
@@ -121,11 +140,17 @@ export function ResultsDisplay({ onReset }: ResultsDisplayProps) {
           <Copy className="w-4 h-4 mr-2" />
           {copied ? "Copied!" : "Copy Markdown"}
         </Button>
-        <Button onClick={handleDownloadMarkdown} className="flex-1 bg-blue-600 hover:bg-blue-700 text-white">
+        <Button
+          onClick={handleDownloadMarkdown}
+          className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
+        >
           <FileText className="w-4 h-4 mr-2" />
           Download .MD
         </Button>
-        <Button onClick={handleDownloadJson} className="flex-1 bg-slate-600 hover:bg-slate-700 text-white">
+        <Button
+          onClick={handleDownloadJson}
+          className="flex-1 bg-slate-600 hover:bg-slate-700 text-white"
+        >
           <FileJson className="w-4 h-4 mr-2" />
           Download .JSON
         </Button>

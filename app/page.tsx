@@ -34,22 +34,15 @@ export default function Home() {
     setIsLoadingSample(true);
     resetMemory(); // Reset memory before loading sample
     try {
-      const response = await fetch('/documentation.md');
+      const response = await fetch("/documentation-1.md");
       if (!response.ok) {
         throw new Error(`Failed to fetch: ${response.statusText}`);
       }
-      const markdownText = await response.text();
+      const json = await response.json();
 
-      const mockResult = {
-        'documentation-writer': {
-          object: { markdown: markdownText, summary: "Sample Documentation" }
-        }
-      };
-      
-      setFinalResult(mockResult);
-      setWorkflow({ name: 'Sample Documentation' });
+      setFinalResult(json);
+      setWorkflow({ name: "Sample Documentation" });
       setIsProcessing(false);
-
     } catch (error) {
       console.error("Failed to load sample documentation:", error);
     } finally {
@@ -134,7 +127,10 @@ export default function Home() {
               </Card>
             </div>
 
-            <WorkflowUpload onWorkflowLoaded={handleWorkflowLoaded} isLoading={isLoadingSample} />
+            <WorkflowUpload
+              onWorkflowLoaded={handleWorkflowLoaded}
+              isLoading={isLoadingSample}
+            />
 
             <div className="relative flex py-5 items-center">
               <div className="flex-grow border-t border-slate-200"></div>
@@ -155,7 +151,10 @@ export default function Home() {
           </div>
         ) : showProcessing ? (
           // Processing Section
-          <WorkflowProcessor workflow={workflow} onComplete={() => setIsProcessing(false)} />
+          <WorkflowProcessor
+            workflow={workflow}
+            onComplete={() => setIsProcessing(false)}
+          />
         ) : (
           // Results Section
           <ResultsDisplay onReset={handleReset} />

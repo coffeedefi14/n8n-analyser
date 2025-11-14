@@ -13,7 +13,8 @@ export class DocumentationWriterAgent extends BaseAgent {
       {
         tone: "authoritative and clear",
         style: "professional and highly-structured",
-        expertise: "synthesizing complex information into unified technical documentation",
+        expertise:
+          "synthesizing complex information into unified technical documentation",
         decisionMaking: "focused on narrative cohesion and clarity",
       },
       `Your task is to synthesize the provided JSON analyses from a team of specialist AI agents into a single, comprehensive, and professional markdown document.
@@ -30,7 +31,9 @@ The final document must include the following sections:
 5.  **Security & Compliance:** An analysis of potential risks and recommendations.
 6.  **Actionable Recommendations:** A consolidated list of all suggestions for improvement from the other agents.
 
-Do not just list the data from the input. Weave it into a narrative. Explain *how* the different parts connect. Your output must be a single, complete markdown string.`
+ Do not just list the data from the input. Weave it into a narrative. Explain *how* the
+different parts connect. Your output should be the raw markdown content, without wrapping it in a \\\`\\\`\\\`markdown
+code block.`
     );
   }
 
@@ -50,7 +53,8 @@ Do not just list the data from the input. Weave it into a narrative. Explain *ho
       personality: this.personality,
       inputs: {
         required: {
-          agent_outputs: "A JSON object containing the analysis results from other agents.",
+          agent_outputs:
+            "A JSON object containing the analysis results from other agents.",
         },
       },
       outputs: this.getOutputStructure(),

@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect, useId } from "react";
+import { useEffect, useId } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import remarkBreaks from "remark-breaks";
 import mermaid from "mermaid";
 
 interface MarkdownRendererProps {
@@ -42,7 +43,7 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
   return (
     <div className="prose prose-slate dark:prose-invert max-w-none">
       <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
+        remarkPlugins={[remarkGfm, remarkBreaks]}
         components={{
           code({ node, inline, className, children }: any) {
             const match = /language-(\w+)/.exec(className || "");

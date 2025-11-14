@@ -33,7 +33,7 @@ This project is built on a modern, full-stack JavaScript foundation:
 
 - **Tooling:**
   - **TypeScript:** For static typing and improved code quality.
-  - **pnpm:** A fast and disk-space-efficient package manager.
+  - **npm:** A fast and disk-space-efficient package manager.
   - **ESLint:** For code linting and maintaining code style.
 
 ## Project Structure
