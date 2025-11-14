@@ -15,7 +15,7 @@ interface ResultsDisplayProps {
 
 export function ResultsDisplay({ onReset }: ResultsDisplayProps) {
   const [copied, setCopied] = useState(false);
-  const { finalResult, specialistAgentResults } = useMemory();
+  const { finalResult, specialistAgentResults, agentSpecifications } = useMemory();
 
   // Extract and clean the final markdown content
   let markdownContent = finalResult?.["documentation-writer"]?.object || "";
@@ -105,16 +105,22 @@ export function ResultsDisplay({ onReset }: ResultsDisplayProps) {
           <div className="border border-slate-200 rounded-lg p-4 max-h-[70vh] overflow-y-auto space-y-4">
             {specialistAgentResults.size > 0 ? (
               Array.from(specialistAgentResults.entries()).map(
-                ([agentId, result]) => (
-                  <div key={agentId} className="bg-slate-50 rounded-lg">
-                    <h4 className="text-sm font-semibold text-slate-900 p-3 border-b border-slate-200 capitalize">
-                      {agentId.replace(/-/g, " ")}
-                    </h4>
-                    <pre className=" text-slate-800 p-4 overflow-x-auto text-xs">
-                      <code>{JSON.stringify(result, null, 2)}</code>
-                    </pre>
-                  </div>
-                )
+                ([agentId, result]) => {
+                  const agentSpec = agentSpecifications?.find(
+                    (spec: any) => spec.agentId === agentId
+                  );
+                  const agentName = agentSpec?.agentName || agentId.replace(/-/g, " ");
+                  return (
+                    <div key={agentId} className="bg-slate-50 rounded-lg">
+                      <h4 className="text-sm font-semibold text-slate-900 p-3 border-b border-slate-200 capitalize">
+                        {agentName}
+                      </h4>
+                      <pre className=" text-slate-800 p-4 overflow-x-auto text-xs">
+                        <code>{JSON.stringify(result, null, 2)}</code>
+                      </pre>
+                    </div>
+                  );
+                }
               )
             ) : (
               <p className="text-slate-500">

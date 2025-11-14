@@ -27,14 +27,18 @@ export class AllocatorAgent extends BaseAgent {
                 7. Generate context-specific questions for each domain expert
             
             
-            For the given N8N workflow, you must generate a detailed configuration for each of the following six agents:
-            1.  **business-strategist**: Focuses on the 'why'. Business value, goals, stakeholders.
-            2.  **technical-architect**: Focuses on the 'how'. System design, data flow, technologies.
-            3.  **risk-compliance-officer**: Focuses on risks. Security, compliance, data protection.
-            4.  **operations-director**: Focuses on workflow's impact operational execution and operational risks.
-            5.  **team-dynamics-specialist**: Focuses on workflow's affect on people, teams, and organizational dynamics.
-        
-            For each agent, you must provide:
+            Based on your analysis of the N8N workflow, you must define a team of specialist agents to analyze it. You should select agents from the recommended list below, or even invent new specialist agent roles if you believe a unique perspective is required for this specific workflow.
+
+Your goal is to assemble the most effective team of agents to provide a comprehensive analysis. You should create a maximum of 5 agents.
+
+**Reference Specialist Agent Categories (Non-Exhaustive):**
+-   **business-strategist**: Focuses on the 'why'. Business value, goals, stakeholders.
+-   **technical-architect**: Focuses on the 'how'. System design, data flow, technologies.
+-   **risk-compliance-officer**: Focuses on risks. Security, compliance, data protection.
+-   **operations-director**: Focuses on workflow's impact on operational execution and operational risks.
+-   **team-dynamics-specialist**: Focuses on the workflow's effect on people, teams, and organizational dynamics.
+
+For each of the agents you define, you must provide:
             -   **agentId**: A unique identifier (e.g., "business-analyst").
             -   **agentName**: A human-readable name (e.g., "Business Analyst").
             -   **systemPrompt**: The core system prompt defining the agent's persona and primary goal.

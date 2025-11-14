@@ -38,9 +38,15 @@ export default function Home() {
       if (!response.ok) {
         throw new Error(`Failed to fetch: ${response.statusText}`);
       }
-      const json = await response.json();
+      const markdownText = await response.text();
 
-      setFinalResult(json);
+      const mockResult = {
+        "documentation-writer": {
+          object: markdownText,
+        },
+      };
+
+      setFinalResult(mockResult);
       setWorkflow({ name: "Sample Documentation" });
       setIsProcessing(false);
     } catch (error) {

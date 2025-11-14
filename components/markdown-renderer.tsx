@@ -3,7 +3,6 @@
 import { useEffect, useId } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import remarkBreaks from "remark-breaks";
 import mermaid from "mermaid";
 
 interface MarkdownRendererProps {
@@ -41,18 +40,37 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
   }, [content, id]);
 
   return (
-    <div className="prose prose-slate dark:prose-invert max-w-none">
+    <div className="prose max-w-none">
       <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkBreaks]}
+        remarkPlugins={[remarkGfm]}
         components={{
           code({ node, inline, className, children }: any) {
             const match = /language-(\w+)/.exec(className || "");
             if (match && match[1] === "mermaid") {
+              let mermaidCode = String(children).replace(/\n$/, "");
+              // Regex to find unquoted node labels and add quotes
+              mermaidCode = mermaidCode.replace(
+                /([a-zA-Z0-9_]+)(\[(.*?)\]|\((.*?)\)|\{(.*?)\})/g,
+                (match, id, full, sq, par, br) => {
+                  const text = sq || par || br;
+                  const quoted =
+                    text.trim().startsWith('"') && text.trim().endsWith('"');
+
+                  if (quoted) return match;
+
+                  if (sq) return `${id}["${text.trim()}"]`;
+                  if (par) return `${id}("${text.trim()}")`;
+                  if (br) return `${id}{"${text.trim()}"}`;
+
+                  return match;
+                }
+              );
+              //console.log("Processed Mermaid Code:", mermaidCode);
               return (
                 <div
-                  className={`mermaid-${id} flex justify-center p-4 bg-white rounded-md`}
+                  className={`mermaid mermaid-${id} flex justify-center p-4 bg-white rounded-md`}
                 >
-                  {String(children).replace(/\n$/, "")}
+                  {mermaidCode}
                 </div>
               );
             }
