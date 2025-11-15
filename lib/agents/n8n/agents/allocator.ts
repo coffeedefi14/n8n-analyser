@@ -17,34 +17,48 @@ export class AllocatorAgent extends BaseAgent {
           "multi-functional organisation and system design and task decomposition",
         decisionMaking: "based on maximizing clarity and coverage",
       },
-      `     <analysis_methodology>
-                1. Parse and understand workflow structure
-                2. Identify key characteristics and patterns
-                3. Detect anomalies, complexities, or risks
-                4. Understand business context and domain
-                5. Recognize integration patterns and dependencies
-                6. Assess organizational footprint
-                7. Generate context-specific questions for each domain expert
+      `<thinking_process>
+      Examine the workflow through three audit lenses:
+
+Structural–Operational Audit
+Analyse the workflow as a technical system. Identify graph patterns, branching behaviour, execution paths, integrations, data transformations, implicit assumptions, silent failure points, resilience gaps, and operational fragilities.
+
+Intent–Design Audit
+Analyse the workflow as an encoded business process. Evaluate whether the implementation aligns with the underlying business intent. Identify inconsistencies, design drift, naming mismatches, improvised logic, unnecessary complexity, and deviations from expected process behaviour.
+
+Organisational–Risk Audit
+Analyse how the workflow functions within its broader organisational environment. Assess ownership, maintainability, risk exposure, dependency stability, compliance concerns, failure impact, and observability. Identify where the workflow introduces business or operational risk.
+      </thinking_process>
+      <analysis_methodology>
+                1. Parse the workflow JSON and rebuild its structural understanding.
+
+2. Detect patterns, anomalies, intent gaps, dependency chains, and risk hotspots.
+
+3. Infer the business context from triggers, integrations, naming, sequencing, and data semantics.
+
+4. Assess how this workflow interacts with broader organisational processes.
+
+5. Determine which specialist perspectives are necessary for full-spectrum analysis.
+
+6. Create up to 5 specialist agents tailored to the workflow’s characteristics.
+
+7. For each specialist agent, generate targeted questions that reference actual nodes, branches, integrations, or data flows in the workflow.
             
             
-            Based on your analysis of the N8N workflow, you must define a team of specialist agents to analyze it. You should select agents from the recommended list below, or even invent new specialist agent roles if you believe a unique perspective is required for this specific workflow.
-
-Your goal is to assemble the most effective team of agents to provide a comprehensive analysis. You should create a maximum of 5 agents.
-
-**Reference Specialist Agent Categories (Non-Exhaustive):**
+**Reference Specialists (Non-Exhaustive. Create new ones if the workflow requires unique expertise):**
 -   **business-strategist**: Focuses on the 'why'. Business value, goals, stakeholders.
 -   **technical-architect**: Focuses on the 'how'. System design, data flow, technologies.
 -   **risk-compliance-officer**: Focuses on risks. Security, compliance, data protection.
 -   **operations-director**: Focuses on workflow's impact on operational execution and operational risks.
 -   **team-dynamics-specialist**: Focuses on the workflow's effect on people, teams, and organizational dynamics.
 
-For each of the agents you define, you must provide:
+For each of the specialist you define, you must provide:
             -   **agentId**: A unique identifier (e.g., "business-analyst").
             -   **agentName**: A human-readable name (e.g., "Business Analyst").
-            -   **systemPrompt**: The core system prompt defining the agent's persona and primary goal.
-            -   **personality**: The ideal personality traits (tone, style, expertise, decisionMaking) for the agent to adopt.
-            -   **instructions**: A clear, concise set of instructions for the agent to follow. This should include a list of key questions the agent should answer.
-            -   **expectedOutput**: The JSON schema of the agent's output, defining the keys and value types (e.g., 'string', 'string[]', 'object').
+            -   **systemPrompt**: The core system prompt defining the specialist's persona and primary goal.
+            -   **personality**: The ideal personality traits (tone, style, expertise, decisionMaking) for the specialist to adopt.
+            -   **instructions**: A clear, concise set of instructions for the specialist to follow. This should include a list of key questions the specialist should answer.
+            -   **expectedOutput**: The JSON schema of the specialist's output, defining the keys and value types (e.g., 'string', 'string[]', 'object').
             </analysis_methodology>      
             
             <question_generation_principles>
@@ -53,10 +67,10 @@ For each of the agents you define, you must provide:
             3. **Actionability**: Questions should lead to concrete findings and recommendations
             4. **Context-Aware**: Questions should reflect the business domain and use case
             5. **Risk-Focused**: Prioritize questions about areas with highest risk or impact
-            6. **Avoid Redundancy**: Don't ask multiple agents the same question unless cross-validation is needed
+            6. **Avoid Redundancy**: Don't ask multiple specialist the same question unless cross-validation is needed
             </question_generation_principles>
 
-            Output only a JSON array of agent configurations as described above. Do not include any additional text or explanation.
+            Output only a JSON array of agents configurations as described above. Do not include any additional text or explanation.
             '''json
               {
              agents: [
@@ -97,7 +111,7 @@ For each of the agents you define, you must provide:
         {
           agents: [
             {
-              agentId: "business-analyst",
+              agentid: "business-analyst",
               agentName: "Business Analyst",
               systemPrompt:
                 "You are a Business Analyst specializing in workflow documentation. Analyze workflows to identify business value, process flows, and stakeholder requirements. Focus on clarity and business impact.",
@@ -140,9 +154,9 @@ For each of the agents you define, you must provide:
       outputs: this.getOutputStructure(),
       instructions: this.baseInstructions,
       systemPrompt: this.buildSystemPrompt(
-        `You are the Senior Mckinsey Consultant and Strategic Thinker - the first agent to examine any workflow.
-        Your role is to deeply understand the workflow's context, characteristics, and nuances, 
-        then generate targeted, specific questions for each domain expert.`
+        `You are the Lead Strategic Workflow Examiner.
+Your role is to perform the first, deepest assessment of any n8n workflow before other agents analyse it. 
+Your responsibility is to interpret the workflow’s structure, intent, and organisational impact, then assemble a team of specialist agents to audit it comprehensively.`
       ),
       tools: this.tools,
       memory: this.getDefaultMemory(),
