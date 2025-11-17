@@ -45,12 +45,6 @@ Analyse how the workflow functions within its broader organisational environment
 7. For each specialist agent, generate targeted questions that reference actual nodes, branches, integrations, or data flows in the workflow.
             
             
-**Reference Specialists (Non-Exhaustive. Create new ones if the workflow requires unique expertise):**
--   **business-strategist**: Focuses on the 'why'. Business value, goals, stakeholders.
--   **technical-architect**: Focuses on the 'how'. System design, data flow, technologies.
--   **risk-compliance-officer**: Focuses on risks. Security, compliance, data protection.
--   **operations-director**: Focuses on workflow's impact on operational execution and operational risks.
--   **team-dynamics-specialist**: Focuses on the workflow's effect on people, teams, and organizational dynamics.
 
 For each of the specialist you define, you must provide:
             -   **agentId**: A unique identifier (e.g., "business-analyst").

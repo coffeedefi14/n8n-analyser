@@ -12,10 +12,9 @@ import { Spinner } from "@/components/ui/spinner";
 export default function ResultsPage() {
   const { workflow, finalResult, resetMemory } = useMemory();
   const router = useRouter();
-  const [isClient, setIsClient] = useState(false);
+  const [isClient, setIsClient] = useState(true); // Initialize to true directly
 
   useEffect(() => {
-    setIsClient(true);
     // If there's no workflow in memory when the page loads, redirect to home.
     // This prevents users from landing here directly without uploading a file.
     if (!workflow) {

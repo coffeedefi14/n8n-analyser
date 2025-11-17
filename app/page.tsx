@@ -34,7 +34,7 @@ export default function Home() {
     setIsLoadingSample(true);
     resetMemory(); // Reset memory before loading sample
     try {
-      const response = await fetch("/documentation-1.md");
+      const response = await fetch("/documentation.md");
       if (!response.ok) {
         throw new Error(`Failed to fetch: ${response.statusText}`);
       }

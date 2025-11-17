@@ -1,44 +1,14 @@
 "use client";
 
-import { useEffect, useId } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import mermaid from "mermaid";
+import { MermaidDiagram } from "./mermaid-diagram";
 
 interface MarkdownRendererProps {
   content: string;
 }
 
 export function MarkdownRenderer({ content }: MarkdownRendererProps) {
-  const id = useId();
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      mermaid.initialize({
-        startOnLoad: false,
-        theme: "neutral",
-        securityLevel: "loose",
-        fontFamily: "inherit",
-      });
-
-      setTimeout(() => {
-        try {
-          const mermaidElements = document.querySelectorAll(`.mermaid-${id}`);
-          if (mermaidElements.length > 0) {
-            const elements = Array.from(mermaidElements).filter(
-              (el): el is HTMLElement => el instanceof HTMLElement
-            );
-            mermaid.run({
-              nodes: elements,
-            });
-          }
-        } catch (error) {
-          console.error("Error rendering Mermaid diagrams:", error);
-        }
-      }, 100);
-    }
-  }, [content, id]);
-
   return (
     <div className="prose max-w-none">
       <ReactMarkdown
@@ -47,32 +17,8 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
           code({ node, inline, className, children }: any) {
             const match = /language-(\w+)/.exec(className || "");
             if (match && match[1] === "mermaid") {
-              let mermaidCode = String(children).replace(/\n$/, "");
-              // Regex to find unquoted node labels and add quotes
-              mermaidCode = mermaidCode.replace(
-                /([a-zA-Z0-9_]+)(\[(.*?)\]|\((.*?)\)|\{(.*?)\})/g,
-                (match, id, full, sq, par, br) => {
-                  const text = sq || par || br;
-                  const quoted =
-                    text.trim().startsWith('"') && text.trim().endsWith('"');
-
-                  if (quoted) return match;
-
-                  if (sq) return `${id}["${text.trim()}"]`;
-                  if (par) return `${id}("${text.trim()}")`;
-                  if (br) return `${id}{"${text.trim()}"}`;
-
-                  return match;
-                }
-              );
-              //console.log("Processed Mermaid Code:", mermaidCode);
-              return (
-                <div
-                  className={`mermaid mermaid-${id} flex justify-center p-4 bg-white rounded-md`}
-                >
-                  {mermaidCode}
-                </div>
-              );
+              const mermaidCode = String(children).replace(/\n$/, "");
+              return <MermaidDiagram content={mermaidCode} />;
             }
             return !inline && match ? (
               <pre className="bg-slate-900 text-white p-4 rounded-md">
@@ -112,7 +58,7 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
           td({ node, isHeader, style, align, children }: any) {
             return (
               <td
-                className="px-6 py-4 whitespace-nowrap text-sm text-slate-700"
+                className="px-6 py-4 whitespace-nowrap text-sm text-foreground"
                 style={style}
               >
                 {children}

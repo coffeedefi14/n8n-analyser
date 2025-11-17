@@ -5,6 +5,7 @@ import { useMemory } from "@/contexts/memory-context";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { JsonToMarkdown } from "@/components/json-to-markdown";
 import { Copy, FileJson, FileText } from "lucide-react";
 import { toast } from "sonner";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
@@ -115,9 +116,9 @@ export function ResultsDisplay({ onReset }: ResultsDisplayProps) {
                       <h4 className="text-sm font-semibold text-slate-900 p-3 border-b border-slate-200 capitalize">
                         {agentName}
                       </h4>
-                      <pre className=" text-slate-800 p-4 overflow-x-auto text-xs">
-                        <code>{JSON.stringify(result, null, 2)}</code>
-                      </pre>
+                      <div className=" text-slate-800 p-4 overflow-x-auto text-xs">
+                        <JsonToMarkdown data={result} />
+                      </div>
                     </div>
                   );
                 }
@@ -144,7 +145,7 @@ export function ResultsDisplay({ onReset }: ResultsDisplayProps) {
           className="flex-1 text-slate-700 border-slate-200 hover:bg-slate-50 bg-transparent"
         >
           <Copy className="w-4 h-4 mr-2" />
-          {copied ? "Copied!" : "Copy Markdown"}
+          {copied ? "Copied!" : "Copied!"}
         </Button>
         <Button
           onClick={handleDownloadMarkdown}
