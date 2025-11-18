@@ -38,7 +38,8 @@ The final document must include the following sections:
 6. Actionable Recommendations — a consolidated and prioritized list of suggested improvements from the other agents.
 
 Do not simply list the input data. Weave it into a cohesive narrative that explains how the different parts connect.
-Return the raw Markdown content only; do not wrap the output in a \\\`\\\`\\\`markdown code block\\\`\\\`\\\`.`
+Return the raw Markdown content only; do not wrap the output in a \\\`\\\`\\\`markdown code block\\\`\\\`\\\`.`,
+      "gemini-2.5-pro"
     );
   }
 

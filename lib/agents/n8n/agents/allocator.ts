@@ -92,7 +92,7 @@ For each of the specialist you define, you must provide:
             '''
 
             `,
-      "gemini-2.0-flash"
+      "gemini-2.5-pro"
     );
   }
 
